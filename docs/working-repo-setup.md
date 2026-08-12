@@ -8,7 +8,7 @@ automates the same steps for two simulated users.
 
 ## Steps
 
-1. **Create a folder for the working repository**, e.g. `Tester-1`.
+1. **Create a folder for the working repository**, e.g. `LocalRepo_User1`.
 
 2. **Open a shell in that folder** (Git Bash: right-click → **Git Bash Here**).
 
@@ -18,14 +18,14 @@ automates the same steps for two simulated users.
    git init
    ```
 
-   Git creates a `.git` folder inside `Tester-1` — this is what makes it a
+   Git creates a `.git` folder inside `LocalRepo_User1` — this is what makes it a
    working repository rather than a plain folder.
 
 4. **Configure identity and remote:**
 
    ```bash
    # Set your commit identity
-   git config user.email "Tester1@Email.com"
+   git config user.email "User1@Email.com"
 
    # Point at the shared bare repository
    git remote add origin User@IpAddress:FolderPath
@@ -51,7 +51,7 @@ automates the same steps for two simulated users.
 7. **Push to the remote:**
 
    ```bash
-   git push origin master
+   git push origin master   # older Git default; the lab scripts use `main` — see ARCHITECTURE.md
    ```
 
 8. **Verify on the server.** On the machine hosting the bare repository:
@@ -74,9 +74,9 @@ automates the same steps for two simulated users.
 builds two of these (`LocalRepo_User1`, `LocalRepo_User2`) pointed at a
 shared bare repo, and drives them through the full add → commit → push →
 clone → push → pull cycle automatically — see
-[../docs/EXAMPLES.md](EXAMPLES.md) for the walkthrough of what it does and why.
+[EXAMPLES.md](EXAMPLES.md) for the walkthrough of what it does and why.
 
 ## See also
 
 - [bare-repo-setup.md](bare-repo-setup.md) — the server side of this workflow
-- [../docs/ARCHITECTURE.md](ARCHITECTURE.md) — how bare and working repos relate
+- [ARCHITECTURE.md](ARCHITECTURE.md) — how bare and working repos relate

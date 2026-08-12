@@ -10,7 +10,7 @@ shared/central repository. This guide walks through creating one manually;
 
 1. **Create a folder with a `.git` extension.**
    On the machine that will host the shared repository, create a new folder
-   named with a `.git` suffix — e.g. `CentralRepo.git`. This folder becomes
+   named with a `.git` suffix — e.g. `RemoteRepo.git`. This folder becomes
    the repository's root.
 
 2. **Open a shell in that folder.**
@@ -45,8 +45,8 @@ shared/central repository. This guide walks through creating one manually;
 
    ```bash
    # from a working repository
-   git remote add origin username@server:/path/to/CentralRepo.git
-   git push origin master
+   git remote add origin username@server:/path/to/RemoteRepo.git
+   git push origin master   # older Git default; the lab scripts use `main` — see ARCHITECTURE.md
    ```
 
 Your team can now collaborate by pushing to and pulling from this central
@@ -67,4 +67,4 @@ continues on to the client-side steps in
 ## See also
 
 - [working-repo-setup.md](working-repo-setup.md) — the client side of this workflow
-- [../docs/ARCHITECTURE.md](ARCHITECTURE.md) — how bare and working repos relate
+- [ARCHITECTURE.md](ARCHITECTURE.md) — how bare and working repos relate

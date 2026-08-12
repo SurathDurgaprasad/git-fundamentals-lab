@@ -1,6 +1,6 @@
 # Git Fundamentals Lab
 
-[![Validate](https://github.com/<your-username>/git-fundamentals-lab/actions/workflows/validate.yml/badge.svg)](https://github.com/<your-username>/git-fundamentals-lab/actions/workflows/validate.yml)
+[![Validate](https://github.com/SurathDurgaprasad/git-fundamentals-lab/actions/workflows/validate.yml/badge.svg)](https://github.com/SurathDurgaprasad/git-fundamentals-lab/actions/workflows/validate.yml)
 
 A hands-on, scripted lab for learning how Git actually moves data between a
 **bare (remote) repository** and **working (client) repositories** — plus
@@ -68,6 +68,35 @@ files — which is what makes it safe to `push`/`pull` against from multiple
 clients simultaneously. Full explanation, diagram, and design rationale in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Project structure
+
+```
+git-fundamentals-lab/
+├── scripts/            setup-lab / teardown-lab, Bash + PowerShell
+├── docs/                ARCHITECTURE, USAGE, DEVELOPMENT, EXAMPLES,
+│                         plus the four setup walkthroughs and assets/
+├── .github/workflows/    validate.yml (CI)
+├── README.md, LICENSE, CHANGELOG.md, CONTRIBUTING.md,
+│   CODE_OF_CONDUCT.md, SECURITY.md
+└── .gitignore, .gitattributes, .editorconfig
+```
+
+Full breakdown, including what each file is for, in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#repository-layout).
+
+## Cross-platform support
+
+| Platform | Shell | Script |
+|---|---|---|
+| Linux | Bash | `scripts/setup-lab.sh` / `scripts/teardown-lab.sh` |
+| macOS | Bash | `scripts/setup-lab.sh` / `scripts/teardown-lab.sh` |
+| Windows (Git Bash) | Bash | `scripts/setup-lab.sh` / `scripts/teardown-lab.sh` |
+| Windows (native) | PowerShell | `scripts/setup-lab.ps1` / `scripts/teardown-lab.ps1` |
+
+Both implementations are exercised on every commit — see
+[CI validation](#development-setup-and-testing) below — and produce the same
+lab layout, commit history, and safety-guard behavior.
+
 ## Installation
 
 Requires only Git (any reasonably current version).
@@ -80,7 +109,7 @@ Requires only Git (any reasonably current version).
 Then clone this repository:
 
 ```bash
-git clone https://github.com/<your-username>/git-fundamentals-lab.git
+git clone https://github.com/SurathDurgaprasad/git-fundamentals-lab.git
 cd git-fundamentals-lab
 ```
 
@@ -117,6 +146,31 @@ Explore the result (`cd lab`), then clean up:
 ```bash
 ./scripts/teardown-lab.sh
 ```
+
+## Example workflow
+
+The scenario in the demo GIF above, condensed — a real rejected push and a
+real merge conflict, not a simulated one:
+
+```bash
+# User1 pushes a change
+cd lab/LocalRepo_User1 && echo "User1 edit" >> Script1.txt
+git commit -am "User1: edit Script1.txt" && git push origin main
+
+# User2 edits the same line and tries to push without syncing first
+cd ../LocalRepo_User2 && echo "User2 edit" >> Script1.txt
+git commit -am "User2: conflicting edit" && git push origin main
+# ! [rejected]  main -> main (fetch first)
+
+# Resolve it the standard way
+git pull origin main
+# CONFLICT (content): Merge conflict in Script1.txt
+#   ...edit the file to remove the <<<<<<< / ======= / >>>>>>> markers...
+git add Script1.txt && git commit && git push origin main
+```
+
+Full transcript with real captured output in
+[docs/EXAMPLES.md](docs/EXAMPLES.md#example-1-a-rejected-push-and-how-to-resolve-it).
 
 ## Usage examples
 

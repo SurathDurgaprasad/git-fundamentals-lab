@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Reproducibly build the bare-repo / multi-user Git lab (native PowerShell version).
 
@@ -15,6 +15,10 @@
     .\scripts\setup-lab.ps1
     .\scripts\setup-lab.ps1 -TargetDir C:\temp\git-lab
 #>
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+    'PSAvoidUsingWriteHost', '',
+    Justification = 'Colored console progress output is the intended UX for this interactive script, mirroring setup-lab.sh'
+)]
 param(
     [string]$TargetDir = "lab"
 )
@@ -36,7 +40,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 if (Test-Path $TargetDir) {
-    Write-Error "'$TargetDir' already exists — run scripts\teardown-lab.ps1 first, or pass a different -TargetDir"
+    Write-Error "'$TargetDir' already exists - run scripts\teardown-lab.ps1 first, or pass a different -TargetDir"
     exit 1
 }
 

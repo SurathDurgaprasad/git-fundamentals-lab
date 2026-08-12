@@ -63,7 +63,10 @@ to the workflow — only to the remote URL, as covered in
 git-fundamentals-lab/
 ├── README.md                  Entry point: overview, quick start
 ├── LICENSE, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md
-├── .gitignore, .editorconfig
+├── .gitignore, .gitattributes, .editorconfig
+├── .github/
+│   └── workflows/
+│       └── validate.yml        CI: shellcheck + full lab run, 3 OSes
 ├── scripts/
 │   ├── setup-lab.sh            Bash: build the lab (Linux/macOS/Git Bash)
 │   ├── teardown-lab.sh         Bash: safely remove a lab directory
@@ -78,7 +81,9 @@ git-fundamentals-lab/
     ├── working-repo-setup.md   Manual walkthrough: client side
     ├── git-bash-installation.md
     ├── openssh-setup.md
-    └── assets/stages-in-git.png
+    └── assets/
+        ├── stages-in-git.png   Working dir -> staging -> local -> remote diagram
+        └── demo.gif            Rendered terminal walkthrough (README hero image)
 ```
 
 ## Design decisions
@@ -99,6 +104,17 @@ git-fundamentals-lab/
   regardless of how the host machine is configured. (The original manual
   exercise predates this convention and used `master`; both are noted in
   the docs.)
+- **CI runs the real thing, not just a linter.** `.github/workflows/validate.yml`
+  runs `shellcheck`, then actually executes `setup-lab` → asserts both
+  clones converged on the same commit → `teardown-lab`, on Ubuntu, macOS,
+  and Windows (bash and PowerShell), plus negative tests for both safety
+  guards. A change that breaks the lab fails CI even if the shell syntax is
+  fine.
+- **`docs/assets/demo.gif` is a rendered transcript, not a screen
+  recording.** No terminal recorder (asciinema/vhs/ttyrec) was available
+  when it was built, so it's drawn frame-by-frame from the actual command
+  output captured while validating [EXAMPLES.md](EXAMPLES.md#example-1-a-rejected-push-and-how-to-resolve-it)
+  — same commands, same output, different renderer.
 - **Destructive operations are guarded.** `teardown-lab.sh`/`.ps1` refuse to
   `rm -rf` a directory unless it structurally looks like a lab
   (`RemoteRepo.git` + `LocalRepo_User1` present), so a typo in the target
