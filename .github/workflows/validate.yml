@@ -1,0 +1,94 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: Lint (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: './scripts'
+
+  run-lab-bash:
+    name: Run lab (bash, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: git config (CI has no default identity)
+        run: |
+          git config --global user.name "CI Runner"
+          git config --global user.email "ci@example.com"
+          git config --global init.defaultBranch main
+
+      - name: setup-lab.sh
+        run: ./scripts/setup-lab.sh "${{ runner.temp }}/git-lab-ci"
+
+      - name: Assert both clones converged on the same commit
+        run: |
+          u1=$(git -C "${{ runner.temp }}/git-lab-ci/LocalRepo_User1" rev-parse main)
+          u2=$(git -C "${{ runner.temp }}/git-lab-ci/LocalRepo_User2" rev-parse main)
+          echo "User1 HEAD: $u1"
+          echo "User2 HEAD: $u2"
+          test "$u1" = "$u2"
+
+      - name: teardown-lab.sh
+        run: ./scripts/teardown-lab.sh "${{ runner.temp }}/git-lab-ci"
+
+      - name: Re-run guard rejects an existing target
+        run: |
+          mkdir -p "${{ runner.temp }}/exists-already"
+          if ./scripts/setup-lab.sh "${{ runner.temp }}/exists-already"; then
+            echo "expected setup-lab.sh to refuse an existing directory" >&2
+            exit 1
+          fi
+
+      - name: Teardown guard refuses a non-lab directory
+        run: |
+          mkdir -p "${{ runner.temp }}/not-a-lab"
+          if ./scripts/teardown-lab.sh "${{ runner.temp }}/not-a-lab"; then
+            echo "expected teardown-lab.sh to refuse a non-lab directory" >&2
+            exit 1
+          fi
+
+  run-lab-powershell:
+    name: Run lab (PowerShell, windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: git config (CI has no default identity)
+        shell: pwsh
+        run: |
+          git config --global user.name "CI Runner"
+          git config --global user.email "ci@example.com"
+          git config --global init.defaultBranch main
+
+      - name: setup-lab.ps1
+        shell: pwsh
+        run: ./scripts/setup-lab.ps1 -TargetDir "${{ runner.temp }}\git-lab-ci"
+
+      - name: Assert both clones converged on the same commit
+        shell: pwsh
+        run: |
+          $u1 = git -C "${{ runner.temp }}\git-lab-ci\LocalRepo_User1" rev-parse main
+          $u2 = git -C "${{ runner.temp }}\git-lab-ci\LocalRepo_User2" rev-parse main
+          Write-Host "User1 HEAD: $u1"
+          Write-Host "User2 HEAD: $u2"
+          if ($u1 -ne $u2) { throw "history diverged: $u1 vs $u2" }
+
+      - name: teardown-lab.ps1
+        shell: pwsh
+        run: ./scripts/teardown-lab.ps1 -TargetDir "${{ runner.temp }}\git-lab-ci"

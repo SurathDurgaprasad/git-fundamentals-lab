@@ -43,6 +43,20 @@ converge on the same two commits. Also exercise the safety guards:
 mkdir /tmp/not-a-lab && ./scripts/teardown-lab.sh /tmp/not-a-lab
 ```
 
+## Continuous integration
+
+[`.github/workflows/validate.yml`](../.github/workflows/validate.yml) runs on
+every push and pull request:
+
+- `shellcheck` against everything in `scripts/*.sh`
+- `setup-lab` → assert both clones converged on the same commit →
+  `teardown-lab`, on Ubuntu, macOS, and Windows (bash *and* PowerShell)
+- The re-run guard (refuses an existing target dir) and the teardown guard
+  (refuses a non-lab dir), asserted to actually fail as designed
+
+Run the same checks locally before pushing — see the Testing section below;
+CI runs literally the same commands, just on three OSes.
+
 ## Debugging a failed script run
 
 - Scripts use `set -euo pipefail` (Bash) / `$ErrorActionPreference = "Stop"`

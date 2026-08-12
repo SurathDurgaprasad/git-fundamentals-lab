@@ -1,5 +1,7 @@
 # Git Fundamentals Lab
 
+[![Validate](https://github.com/<your-username>/git-fundamentals-lab/actions/workflows/validate.yml/badge.svg)](https://github.com/<your-username>/git-fundamentals-lab/actions/workflows/validate.yml)
+
 A hands-on, scripted lab for learning how Git actually moves data between a
 **bare (remote) repository** and **working (client) repositories** — plus
 the setup guides (Git Bash, OpenSSH) needed to run the same workflow across
@@ -7,6 +9,17 @@ real machines.
 
 Run one script, get a fully populated two-user Git collaboration scenario on
 your own machine in seconds — no server, account, or network required.
+
+![Demo: setup-lab.sh building the lab, then a rejected push, a merge conflict, and its resolution](docs/assets/demo.gif)
+
+## What you'll learn
+
+- **Bare vs. working repositories** — what a bare repo actually is and why it's the right shape for a shared remote
+- **Remote-tracking branches** — how `origin/main` relates to your local `main`
+- **The push/pull workflow** — `add` → `commit` → `push`, and `fetch`/`pull` on the other side
+- **Multi-user collaboration** — two independent clones converging on the same history through a shared remote
+- **Merge conflicts** — reproducing a real rejected push, then a real conflict, end to end
+- **Conflict resolution** — reading conflict markers and committing a clean merge
 
 ## Why this exists
 
@@ -144,6 +157,11 @@ specify.
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for local setup, how to
 validate changes to the scripts (there's no test framework — the scripts
 validate themselves by running end to end), and the release process.
+
+Every push and pull request runs [`.github/workflows/validate.yml`](.github/workflows/validate.yml):
+`shellcheck` against `scripts/*.sh`, plus a full `setup-lab` → assert
+convergence → `teardown-lab` run on Ubuntu, macOS, and Windows (bash and
+PowerShell), including the re-run and non-lab-directory safety guards.
 
 ## Troubleshooting
 

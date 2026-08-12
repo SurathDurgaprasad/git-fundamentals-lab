@@ -52,7 +52,7 @@ info "2. User1: creating a working repository and publishing the first commit"
 USER1_PATH="$TARGET_DIR/LocalRepo_User1"
 mkdir -p "$USER1_PATH"
 (
-  cd "$USER1_PATH"
+  cd "$USER1_PATH" || exit 1
   step "git init -b $BRANCH"
   git -c init.defaultBranch="$BRANCH" init --quiet
   git config user.name "$USER1_NAME"
@@ -77,7 +77,7 @@ USER2_PATH="$TARGET_DIR/LocalRepo_User2"
 step "git clone $REMOTE_PATH LocalRepo_User2"
 git clone --quiet "$REMOTE_PATH" "$USER2_PATH"
 (
-  cd "$USER2_PATH"
+  cd "$USER2_PATH" || exit 1
   git config user.name "$USER2_NAME"
   git config user.email "$USER2_EMAIL"
 
@@ -94,7 +94,7 @@ git clone --quiet "$REMOTE_PATH" "$USER2_PATH"
 info "4. User1: pulling User2's change to complete the collaboration loop"
 # ---------------------------------------------------------------------------
 (
-  cd "$USER1_PATH"
+  cd "$USER1_PATH" || exit 1
   step "git pull origin $BRANCH"
   git pull --quiet origin "$BRANCH"
 )
